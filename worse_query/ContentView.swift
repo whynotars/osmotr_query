@@ -217,7 +217,7 @@ struct ContentView: View {
         }
 
         print("[dump] ищу контейнеры через pathleak (медленно, ждите)…")
-        let appPrefix = "/var/mobile/Containers/Data/Application"
+        let appPrefix = "/private/var/mobile/Containers/Data/Application"
         let paths = pathleak(appPrefix, baselineInode) ?? []
         print("[dump] найдено контейнеров: \(paths.count)")
 
