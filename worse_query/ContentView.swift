@@ -46,13 +46,16 @@ struct ContentView: View {
 
     private var iosVerdict: String? {
         let v = ProcessInfo.processInfo.operatingSystemVersion
-        if v.majorVersion == 26 {
-            if v.minorVersion < 7 { return nil }
-            if v.minorVersion == 7 && v.patchVersion <= 2 { return nil }
-            return "iOS \(v.majorVersion).\(v.minorVersion).\(v.patchVersion) — новее 26.7.2: НЕ поддерживается"
+        let current = (v.majorVersion, v.minorVersion, v.patchVersion)
+
+        let minVersion = (26, 0, 0)
+        let maxVersion = (27, 2, 999)  // 27.2.x: патч-релизы 27.2 — допустимы для теста
+
+        guard current >= minVersion && current <= maxVersion else {
+            return "iOS \(v.majorVersion).\(v.minorVersion).\(v.patchVersion) — вне диапазона 26.0–27.2"
         }
-        if v.majorVersion == 27 && v.minorVersion == 2 { return nil }
-        return "iOS \(v.majorVersion).\(v.minorVersion).\(v.patchVersion) — вне диапазона 26.0–26.7.2 / 27.2"
+
+        return nil
     }
 
     private var osmotrDumpSection: some View {
