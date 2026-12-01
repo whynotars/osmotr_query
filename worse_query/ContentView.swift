@@ -317,6 +317,23 @@ struct ContentView: View {
         } catch {
             print("[dump] манифест не записан: \(error.localizedDescription)")
         }
+
+        // [zip] один архив вместо дерева файлов — удобная выгрузка на ПК
+        let docs = dumpsRoot.deletingLastPathComponent()
+        do {
+            let zipURL = docs.appendingPathComponent(
+                "osmotr_dumps_\(Int(Date().timeIntervalSince1970)).zip")
+            try fm.zipItem(at: dumpsRoot, to: zipURL)
+            let attrs = try? fm.attributesOfItem(atPath: zipURL.path)
+            let zs = (attrs?[.size] as? NSNumber)?.int64Value ?? 0
+            print("[zip] архив: \(zipURL.lastPathComponent) (" +
+                  ByteCountFormatter.string(fromByteCount: zs, countStyle: .file) + ")")
+            print("[zip] путь на телефоне: \(zipURL.path)")
+            print("[zip] выгрузка на ПК: один файл, SHA-256 на компьютере")
+        } catch {
+            print("[zip] упаковать не удалось (данные остаются в dumps/): " +
+                  error.localizedDescription)
+        }
         DispatchQueue.main.async { self.dumping = false }
     }
 
